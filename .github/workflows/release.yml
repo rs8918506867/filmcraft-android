@@ -67,6 +67,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
 
       - name: Release key
+        if: github.ref_type == 'tag'
         env:
           KEYSTORE_BASE64: ${{ secrets.FILMCRAFT_KEYSTORE_BASE64 }}
         run: |
@@ -88,7 +89,7 @@ jobs:
         run: |
           ./gradlew assembleRelease "-Pfilmcraft.abis=arm64-v8a" "-Pfilmcraft.version=$VERSION" -Pfilmcraft.unsigned=true --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp app/build/outputs/apk/release/app-release-unsigned.apk "$GITHUB_WORKSPACE/dist/filmcraft-android-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$GITHUB_WORKSPACE/dist/shizuka-ai-cinema-studio-$VERSION.apk"
 
       # v0.0.1-beta was signed with an older key (CN=LightCraft for Android). Every APK since carries
       # the lineage that hands it over to the shared artcraft-android key (APK Signature Scheme v3),
@@ -96,7 +97,7 @@ jobs:
       # while v2 would need the old key and F-Droid refuses an APK whose v2 and v3 keys differ. The
       # ZIP layout stays Gradle's, so F-Droid can copy this signature onto its own build.
       - name: Sign
-        if: env.FILMCRAFT_KEYSTORE != ''
+        if: github.ref_type == 'tag' && env.FILMCRAFT_KEYSTORE != ''
         env:
           FILMCRAFT_KEYSTORE_PASSWORD: ${{ secrets.FILMCRAFT_KEYSTORE_PASSWORD }}
           FILMCRAFT_KEY_ALIAS: ${{ secrets.FILMCRAFT_KEY_ALIAS }}
