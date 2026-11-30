@@ -112,8 +112,8 @@ jobs:
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
           for apk in dist/*.apk; do
-            "$apksigner" verify --verbose --min-sdk-version 29 --max-sdk-version 32 "$apk"
-            certs="$("$apksigner" verify --min-sdk-version 29 --max-sdk-version 32 --print-certs "$apk")"
+            "$apksigner" verify --verbose --min-sdk-version 29 --max-sdk-version 36 "$apk"
+            certs="$("$apksigner" verify --min-sdk-version 29 --max-sdk-version 36 --print-certs "$apk")"
             {
               echo
               echo "### Signed APK: $(basename "$apk")"
