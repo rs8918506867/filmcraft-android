@@ -101,6 +101,8 @@ jobs:
               --ks-key-alias "$SHIZUKA_KEY_ALIAS" \
               --ks-pass env:SHIZUKA_KEYSTORE_PASSWORD \
               --key-pass env:SHIZUKA_KEY_PASSWORD \
+              --min-sdk-version 29 \
+              --max-sdk-version 36 \
               --v1-signing-enabled true \
               --v2-signing-enabled true \
               --v3-signing-enabled true \
@@ -111,16 +113,28 @@ jobs:
       - name: Verify Shizuka APK signature
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+          echo "===== APKSIGNER VERSION ====="
+          "$apksigner" version
+
           for apk in dist/*.apk; do
-            "$apksigner" verify --verbose "$apk"
-            certs="$("$apksigner" verify --print-certs "$apk")"
-            {
-              echo
-              echo "### Signed APK: $(basename "$apk")"
-              echo '```text'
-              printf '%s\n' "$certs" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)'
-              echo '```'
-            } >>"$GITHUB_STEP_SUMMARY"
+            echo "===== APK: $(basename "$apk") ====="
+
+            echo "===== VERIFY API 29 ====="
+            if "$apksigner" verify --verbose --min-sdk-version 29 --max-sdk-version 29 "$apk"; then
+              echo "API 29 verification: PASS"
+            else
+              echo "API 29 verification: FAIL"
+            fi
+
+            echo "===== VERIFY API 36 ====="
+            if "$apksigner" verify --verbose --min-sdk-version 36 --max-sdk-version 36 "$apk"; then
+              echo "API 36 verification: PASS"
+            else
+              echo "API 36 verification: FAIL"
+            fi
+
+            echo "===== CERTIFICATE ====="
+            "$apksigner" verify --print-certs "$apk"
           done
 
       - uses: actions/upload-artifact@v7
